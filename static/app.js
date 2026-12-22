@@ -1616,7 +1616,7 @@ function iconOption(key, markup, extra = "") {
 
 /// Paletas de color del icono y del fondo (sin diálogo nativo).
 function renderColorOptions() {
-  renderPalette(
+  renderColorSwatches(
     $("#genre-color-options"),
     state.genreDraft?.color,
     (color) => {
@@ -1624,7 +1624,7 @@ function renderColorOptions() {
     },
     false,
   );
-  renderPalette(
+  renderColorSwatches(
     $("#genre-background-options"),
     state.genreDraft?.background,
     (color) => {
@@ -1634,7 +1634,7 @@ function renderColorOptions() {
   );
 }
 
-function renderPalette(container, current, onPick, allowNone) {
+function renderColorSwatches(container, current, onPick, allowNone) {
   if (!container) return;
   container.replaceChildren();
   const normalized = String(current || "").toLowerCase();
@@ -4557,46 +4557,39 @@ function updateEqCurve() {
   line.setAttribute("points", points.join(" "));
 }
 
-/// Pinta los presets predefinidos y los propios del usuario.
+/// Presets predefinidos en un desplegable y hasta 2 propios como botones.
 function renderEqPresets() {
-  const container = $("#eq-presets");
-  if (!container) return;
-  container.replaceChildren();
-  for (const [name, gains] of Object.entries(EQ_PRESETS)) {
-    container.append(eqPresetButton(name, gains, false));
+  const select = $("#eq-preset-select");
+  if (select) {
+    select.replaceChildren(new Option("Preset…", ""));
+    for (const name of Object.keys(EQ_PRESETS)) {
+      select.append(new Option(name, name));
+    }
   }
-  for (const preset of state.eqPresets) {
-    container.append(eqPresetButton(preset.name, preset.gains, true));
+  const container = $("#eq-presets");
+  if (container) {
+    container.replaceChildren();
+    for (const preset of state.eqPresets.slice(0, 2)) {
+      container.append(customPresetButton(preset));
+    }
   }
   markEqPreset();
 }
 
-function eqPresetButton(name, gains, custom) {
-  const button = el("button", `eq-preset${custom ? " custom" : ""}`, name);
+function customPresetButton(preset) {
+  const button = el("button", "eq-preset custom", preset.name);
   button.type = "button";
-  button.dataset.gains = gains.join(",");
-  button.addEventListener("click", () => applyEqPreset(gains));
-  if (custom) {
-    const remove = el("span", "eq-preset-remove", "×");
-    remove.title = "Eliminar preset";
-    remove.addEventListener("click", (event) => {
-      event.stopPropagation();
-      removeEqPreset(name);
-    });
-    button.append(remove);
-  }
-  return button;
-}
-
-function markEqPreset() {
-  const gains = state.equalizer.gains.map((gain) => Math.round(gain));
-  document.querySelectorAll(".eq-preset").forEach((button) => {
-    const preset = (button.dataset.gains || "").split(",").map(Number);
-    button.classList.toggle(
-      "active",
-      preset.length === 5 && preset.every((value, index) => value === gains[index]),
-    );
+  button.title = preset.name;
+  button.dataset.gains = preset.gains.join(",");
+  button.addEventListener("click", () => applyEqPreset(preset.gains));
+  const remove = el("span", "eq-preset-remove", "×");
+  remove.title = "Eliminar preset";
+  remove.addEventListener("click", (event) => {
+    event.stopPropagation();
+    removeEqPreset(preset.name);
   });
+  button.append(remove);
+  return button;
 }
 
 function applyEqPreset(gains) {
@@ -4616,14 +4609,36 @@ function applyEqPreset(gains) {
   scheduleEqSave();
 }
 
+function markEqPreset() {
+  const gains = state.equalizer.gains.map((gain) => Math.round(gain));
+  const match = Object.entries(EQ_PRESETS).find(([, preset]) =>
+    preset.every((value, index) => value === gains[index]),
+  );
+  const select = $("#eq-preset-select");
+  if (select) select.value = match ? match[0] : "";
+  document.querySelectorAll("#eq-presets .eq-preset").forEach((button) => {
+    const preset = (button.dataset.gains || "").split(",").map(Number);
+    button.classList.toggle(
+      "active",
+      preset.length === 5 &&
+        preset.every((value, index) => value === gains[index]),
+    );
+  });
+}
+
 /// Guarda la curva actual con un nombre (reemplaza si ya existe).
 function saveEqPreset() {
   const input = $("#eq-preset-name");
   const name = input.value.trim() || `Preset ${state.eqPresets.length + 1}`;
   const gains = state.equalizer.gains.map((gain) => Math.round(gain));
-  state.eqPresets = state.eqPresets.filter(
-    (preset) => preset.name.toLowerCase() !== name.toLowerCase(),
+  const existing = state.eqPresets.findIndex(
+    (preset) => preset.name.toLowerCase() === name.toLowerCase(),
   );
+  if (existing === -1 && state.eqPresets.length >= 2) {
+    toast("Solo caben 2 presets propios: elimina uno para guardar otro.", true);
+    return;
+  }
+  if (existing >= 0) state.eqPresets.splice(existing, 1);
   state.eqPresets.push({ name, gains });
   input.value = "";
   savePreferences({ eq_presets: state.eqPresets });
@@ -5447,6 +5462,10 @@ function bindEvents() {
     scheduleEqSave();
   });
   $("#eq-preset-save").addEventListener("click", saveEqPreset);
+  $("#eq-preset-select").addEventListener("change", (event) => {
+    const preset = EQ_PRESETS[event.target.value];
+    if (preset) applyEqPreset(preset);
+  });
   $("#eq-preset-name").addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();

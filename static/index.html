@@ -347,7 +347,10 @@
               <polyline id="eq-curve-line" points="20,25 60,25 100,25 140,25 180,25" />
             </svg>
             <div id="eq-bands" class="eq-bands"></div>
-            <div id="eq-presets" class="eq-presets"></div>
+            <div class="eq-preset-row">
+              <select id="eq-preset-select" class="eq-preset-select" aria-label="Presets del ecualizador"></select>
+              <div id="eq-presets" class="eq-presets"></div>
+            </div>
             <div class="eq-save-row">
               <input id="eq-preset-name" class="eq-preset-input" placeholder="Nuevo preset…" maxlength="40" />
               <button id="eq-preset-save" class="eq-preset" type="button" title="Guardar preset">+</button>
@@ -665,6 +668,16 @@
                 <span class="tech-chip">image</span>
                 <span class="tech-chip">AppImage</span>
               </div>
+              <h3 class="settings-subtitle">Paquetes</h3>
+              <div class="tech-grid">
+                <span class="tech-chip">AppImage (universal)</span>
+                <span class="tech-chip">pacman · Arch/CachyOS</span>
+                <span class="tech-chip">Flatpak</span>
+              </div>
+              <p class="muted">
+                Las tres versiones se publican en GitHub Releases y en
+                <code>dist/</code>.
+              </p>
               <p class="muted">
                 Reproductor local-first para Linux. Estado en
                 <code>$XDG_CONFIG_HOME/musicbyar</code> y caché en
