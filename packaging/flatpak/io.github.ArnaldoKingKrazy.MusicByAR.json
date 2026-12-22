@@ -1,0 +1,63 @@
+{
+  "app-id": "io.github.ArnaldoKingKrazy.MusicByAR",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "49",
+  "sdk": "org.gnome.Sdk",
+  "sdk-extensions": [
+    "org.freedesktop.Sdk.Extension.rust-stable"
+  ],
+  "command": "musicbyar",
+  "finish-args": [
+    "--share=ipc",
+    "--share=network",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--socket=pulseaudio",
+    "--device=dri",
+    "--filesystem=host",
+    "--own-name=org.mpris.MediaPlayer2.musicbyar",
+    "--talk-name=org.freedesktop.FileManager1",
+    "--env=WEBKIT_DISABLE_DMABUF_RENDERER=1"
+  ],
+  "cleanup": [
+    "/include",
+    "/lib/pkgconfig",
+    "/man",
+    "/share/doc",
+    "/share/man"
+  ],
+  "modules": [
+    {
+      "name": "musicbyar",
+      "buildsystem": "simple",
+      "build-options": {
+        "append-path": "/usr/lib/sdk/rust-stable/bin",
+        "env": {
+          "CARGO_HOME": "/run/build/musicbyar/cargo"
+        }
+      },
+      "build-commands": [
+        "cargo --offline build --release --locked",
+        "install -Dm755 target/release/musicbyar /app/bin/musicbyar",
+        "install -d /app/share/musicbyar/static",
+        "install -m644 static/index.html static/styles.css static/app.js static/icon.png static/icon.svg /app/share/musicbyar/static/",
+        "install -Dm644 packaging/flatpak/io.github.ArnaldoKingKrazy.MusicByAR.desktop /app/share/applications/io.github.ArnaldoKingKrazy.MusicByAR.desktop",
+        "install -Dm644 packaging/flatpak/io.github.ArnaldoKingKrazy.MusicByAR.metainfo.xml /app/share/metainfo/io.github.ArnaldoKingKrazy.MusicByAR.metainfo.xml",
+        "install -Dm644 packaging/flatpak/io.github.ArnaldoKingKrazy.MusicByAR.png /app/share/icons/hicolor/256x256/apps/io.github.ArnaldoKingKrazy.MusicByAR.png"
+      ],
+      "sources": [
+        {
+          "type": "dir",
+          "path": "../..",
+          "skip": [
+            "build",
+            "dist",
+            "target",
+            ".git"
+          ]
+        },
+        "cargo-sources.json"
+      ]
+    }
+  ]
+}

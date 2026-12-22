@@ -1,0 +1,28 @@
+_refresh_user_caches() {
+  if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
+    local user_home
+    user_home="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
+    if command -v kbuildsycoca6 >/dev/null 2>&1; then
+      sudo -u "$SUDO_USER" kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
+    fi
+    if [ -d "$user_home/.local/share/icons/hicolor" ] && command -v gtk-update-icon-cache >/dev/null 2>&1; then
+      sudo -u "$SUDO_USER" gtk-update-icon-cache -q -t -f "$user_home/.local/share/icons/hicolor" >/dev/null 2>&1 || true
+    fi
+  fi
+}
+
+post_install() {
+  update-desktop-database -q /usr/share/applications 2>/dev/null || true
+  gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null || true
+  _refresh_user_caches
+}
+
+post_upgrade() {
+  post_install
+}
+
+post_remove() {
+  update-desktop-database -q /usr/share/applications 2>/dev/null || true
+  gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null || true
+  _refresh_user_caches
+}

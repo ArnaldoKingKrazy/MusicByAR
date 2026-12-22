@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.ArnaldoKingKrazy.MusicByAR</id>
+  <name>MusicByAR</name>
+  <summary>Reproductor de música local-first para Linux</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>
+      Reproductor de música local para Linux con biblioteca organizada por
+      géneros y artistas, cola, letras incrustadas, ecualizador de 5 bandas,
+      editor de audio y ventana nativa GTK4 + WebKitGTK.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.ArnaldoKingKrazy.MusicByAR.desktop</launchable>
+  <url type="homepage">https://github.com/ArnaldoKingKrazy/MusicByAR</url>
+  <developer_name>Arnaldo Ruiz</developer_name>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+    <category>Player</category>
+  </categories>
+  <content_rating type="oars-1.1" />
+</component>

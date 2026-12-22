@@ -1,0 +1,40 @@
+# Maintainer: Arnaldo Ruiz
+pkgname=musicbyar
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Reproductor de música local-first para Linux"
+arch=('x86_64' 'aarch64')
+url="https://github.com/ArnaldoKingKrazy/MusicByAR"
+license=('MIT')
+depends=('gtk4' 'webkitgtk-6.0' 'alsa-lib' 'hicolor-icon-theme')
+makedepends=('cargo' 'rust' 'pkgconf' 'gcc')
+install=musicbyar.install
+source=()
+sha256sums=()
+
+_projdir="$startdir/../.."
+
+build() {
+  cd "$_projdir"
+  # makepkg aplica CFLAGS/LDFLAGS/RUSTFLAGS del sistema, que rompen el enlace
+  # de la librería C de MP3 (LTO). Se usan los ajustes del propio proyecto.
+  env -u CFLAGS -u CXXFLAGS -u LDFLAGS -u RUSTFLAGS -u MAKEFLAGS \
+    cargo build --release --locked
+}
+
+package() {
+  cd "$_projdir"
+  install -Dm755 target/release/musicbyar "$pkgdir/usr/bin/musicbyar"
+  install -d "$pkgdir/usr/share/musicbyar/static"
+  install -m644 static/index.html static/styles.css static/app.js static/icon.png \
+    "$pkgdir/usr/share/musicbyar/static/"
+  install -Dm644 packaging/musicbyar.desktop \
+    "$pkgdir/usr/share/applications/musicbyar.desktop"
+  # Iconos en varios tamaños y SVG escalable (KDE prefiere scalable)
+  for size in 32 48 64 128 256; do
+    install -Dm644 "packaging/icons/musicbyar-$size.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/musicbyar.png"
+  done
+  install -Dm644 packaging/musicbyar.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/musicbyar.svg"
+}

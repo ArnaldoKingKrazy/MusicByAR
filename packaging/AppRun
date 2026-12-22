@@ -1,0 +1,10 @@
+#!/bin/sh
+# AppRun de MusicByAR: resuelve la raíz del AppDir/AppImage y los estáticos.
+set -eu
+
+HERE="$(CDPATH= cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd)"
+APPDIR="${APPDIR:-$HERE}"
+export APPDIR
+export MUSICBYAR_STATIC_DIR="$APPDIR/usr/share/musicbyar/static"
+
+exec "$APPDIR/usr/bin/musicbyar" "$@"

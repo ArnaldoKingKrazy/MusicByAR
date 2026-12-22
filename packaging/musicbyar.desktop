@@ -1,0 +1,23 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=MusicByAR
+GenericName=Reproductor de música
+Comment=Reproductor de música local-first
+Exec=musicbyar %U
+Icon=musicbyar
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;musica;player;reproductor;audio;
+StartupNotify=true
+StartupWMClass=musicbyar
+MimeType=audio/mpeg;audio/flac;audio/ogg;audio/opus;audio/mp4;audio/x-m4a;audio/aac;audio/wav;audio/x-wav;audio/webm;application/ogg;
+Actions=play;enqueue;
+
+[Desktop Action play]
+Name=Reproducir
+Exec=musicbyar --play-now %U
+
+[Desktop Action enqueue]
+Name=Añadir a la cola
+Exec=musicbyar --enqueue %U
