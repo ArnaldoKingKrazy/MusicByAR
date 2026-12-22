@@ -58,6 +58,8 @@ pub struct AppState {
 }
 
 impl AppState {
+    /// Construye el estado compartido del servidor.
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         paths: AppPaths,
         config: Config,
